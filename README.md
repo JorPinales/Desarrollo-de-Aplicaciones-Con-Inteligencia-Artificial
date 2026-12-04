@@ -80,7 +80,7 @@ La API admite fotos JPG y PNG de hasta 5 MiB y mensajes de hasta 1,000 caractere
 | [api_hortiamiga.py](api_hortiamiga.py) y [app_streamlit.py](app_streamlit.py) | API Flask e interfaz web. |
 | [clasificador_texto_final.py](clasificador_texto_final.py) y [experimento_precision_texto.py](experimento_precision_texto.py) | NLP, entrenamiento y comparación de variantes de la SVM. |
 | [catalogo_visual.py](catalogo_visual.py) y [vision_hortiamiga.py](vision_hortiamiga.py) | Clases, recomendaciones visuales y preprocesamiento compartido. |
-| [datos/](datos/) y [pruebas/](pruebas/) | Corpus y pruebas del contrato HTTP. |
+| [datos/](datos/)| Corpus |
 
 ## 🔍 Alcance y mejoras
 
