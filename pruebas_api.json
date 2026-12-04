@@ -1,0 +1,75 @@
+{
+  "salud": {
+    "estado": "listo",
+    "texto": "Pares + caracteres",
+    "vision": "ResNet50"
+  },
+  "texto": {
+    "estado": {
+      "clase_visual": null,
+      "cultivo_elegido": "jitomate",
+      "espacio_siembra": null,
+      "esperando_evolucion": false,
+      "esperando_foto": false,
+      "esperando_humedad": true,
+      "ofreciendo_riego": false,
+      "opciones_siembra": [],
+      "seguimiento_pendiente": false
+    },
+    "intencion": "consultar_riego",
+    "mensaje": "Para decidir si regar tu planta de jitomate, toca la tierra justo bajo la superficie. Con calor o viento conviene revisarla más seguido. ¿La sientes seca o todavía húmeda?\n\n[Guía de riego · Universidad de Minnesota](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/fertilizing-and-watering-container-plants)",
+    "visual": null
+  },
+  "vision": {
+    "visual": {
+      "clase": "papa_tizon_temprano",
+      "puntaje": 0.9984161853790283
+    }
+  },
+  "multimodal": {
+    "estado": {
+      "clase_visual": "papa_tizon_temprano",
+      "cultivo_elegido": null,
+      "espacio_siembra": null,
+      "esperando_evolucion": true,
+      "esperando_foto": false,
+      "esperando_humedad": false,
+      "ofreciendo_riego": false,
+      "opciones_siembra": [],
+      "seguimiento_pendiente": false
+    },
+    "intencion": "consultar_problema",
+    "mensaje": "La imagen se parece más a papa con tizón temprano (puntaje del modelo: 99.8%). Esta clasificación es orientativa.\n\n**Recomendación inicial.** Riega al pie de la planta y deja espacio para que circule el aire. Revisa primero las hojas viejas cercanas al suelo. Observa si las manchas mayores tienen anillos concéntricos. Toma otra foto de la misma hoja con buena luz y registra si las manchas cambian o aparecen en otras hojas. ¿Han aparecido manchas en otras hojas? \n\n[Guía visual · Universidad de Minnesota](https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/early-blight-in-tomato-and-potato)",
+    "visual": {
+      "clase": "papa_tizon_temprano",
+      "puntaje": 0.9984161853790283
+    }
+  },
+  "evolucion": {
+    "estado": {
+      "clase_visual": "papa_tizon_temprano",
+      "cultivo_elegido": null,
+      "espacio_siembra": null,
+      "esperando_evolucion": false,
+      "esperando_foto": false,
+      "esperando_humedad": false,
+      "ofreciendo_riego": false,
+      "opciones_siembra": [],
+      "seguimiento_pendiente": false
+    },
+    "intencion": null,
+    "mensaje": "Si ya ves manchas en otras hojas, riega al pie y evita manipular la planta mientras el follaje esté húmedo. Fotografía la planta completa y una hoja recién afectada para consultar a un servicio de orientación fitosanitaria. Si también ves manchas en los tallos o frutos, anótalo para la consulta.",
+    "visual": null
+  },
+  "imagen_invalida": {
+    "error": "No se pudo abrir la foto como JPG o PNG legible.",
+    "id_solicitud": "dad9f16707b26fb6"
+  },
+  "entrada_vacia": {
+    "error": "Escribe una consulta o adjunta una foto.",
+    "id_solicitud": "2fe441a4979a50ab"
+  },
+  "reinicio": {
+    "estado": "reiniciado"
+  }
+}

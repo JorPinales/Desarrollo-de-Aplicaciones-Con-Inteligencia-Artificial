@@ -1,0 +1,81 @@
+{
+  "variante": "Pares + caracteres",
+  "accuracy": 0.8055555555555556,
+  "precision_macro": 0.8194444444444446,
+  "f1_macro": 0.8406430606430607,
+  "por_clase": {
+    "consultar_iluminacion": {
+      "precision": 0.5714285714285714,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.6153846153846154,
+      "support": 6.0
+    },
+    "consultar_problema": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "consultar_riego": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1-score": 0.8571428571428571,
+      "support": 6.0
+    },
+    "consultar_sustrato": {
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1-score": 0.9230769230769231,
+      "support": 6.0
+    },
+    "consultar_temporada": {
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "f1-score": 0.9230769230769231,
+      "support": 6.0
+    },
+    "despedida": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "fallback": {
+      "precision": 0.7777777777777778,
+      "recall": 0.3888888888888889,
+      "f1-score": 0.5185185185185185,
+      "support": 18.0
+    },
+    "iniciar_huerto": {
+      "precision": 0.7142857142857143,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.7692307692307693,
+      "support": 6.0
+    },
+    "recomendar_hortaliza": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1-score": 0.8,
+      "support": 6.0
+    },
+    "saludo": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 6.0
+    },
+    "accuracy": 0.8055555555555556,
+    "macro avg": {
+      "precision": 0.8194444444444446,
+      "recall": 0.888888888888889,
+      "f1-score": 0.8406430606430607,
+      "support": 72.0
+    },
+    "weighted avg": {
+      "precision": 0.8125,
+      "recall": 0.8055555555555556,
+      "f1-score": 0.786955636955637,
+      "support": 72.0
+    }
+  }
+}
