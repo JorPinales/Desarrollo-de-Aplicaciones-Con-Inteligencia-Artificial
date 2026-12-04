@@ -6,6 +6,7 @@ Asistente multimodal en español para personas que empiezan un huerto urbano. Pe
 Jorge Alberto Pinales Márquez
 
 > **Demo web:** [HortiAmiga](https://shown-warnings-yet-potatoes.trycloudflare.com/)
+>
 > **Cuaderno reproducible:** [HortiAmiga en Google Colab](HortiAmiga_Final_Entrenamiento_y_API.ipynb)
 
 ## 🪴 Qué puedes probar
