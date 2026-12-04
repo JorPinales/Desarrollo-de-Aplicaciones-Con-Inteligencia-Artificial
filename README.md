@@ -1,283 +1,95 @@
 # 🌱 HortiAmiga
 
-HortiAmiga es un asistente inteligente multimodal para la orientación y el cuidado básico de hortalizas en huertos urbanos. El sistema procesa consultas escritas en español y analiza fotografías de hojas de jitomate para ofrecer información preventiva en un lenguaje accesible.
+Asistente multimodal en español para personas que empiezan un huerto urbano. Permite consultar qué sembrar, resolver dudas de cuidado y adjuntar fotos de hojas de **jitomate, papa, pimiento morrón y fresa** para recibir orientación inicial.
 
-El proyecto fue desarrollado para la materia **Desarrollo de Aplicaciones con Inteligencia Artificial** de la Universidad Tecmilenio. La versión actual integra procesamiento de lenguaje natural, clasificación supervisada de texto y una red neuronal convolucional con transferencia de aprendizaje.
+**Proyecto final de Desarrollo de Aplicaciones con Inteligencia Artificial · Universidad Tecmilenio**  
+Jorge Alberto Pinales Márquez
 
-> HortiAmiga es un prototipo académico. Las predicciones visuales son orientativas y no sustituyen un diagnóstico profesional de agronomía o fitosanidad.
+> **Demo web:** `[Agregar URL pública verificada]`  
+> **Cuaderno reproducible:** [HortiAmiga en Google Colab](HortiAmiga_Final_Entrenamiento_y_API.ipynb)
 
-## 🎯 Objetivo
+## 🪴 Qué puedes probar
 
-Implementar y evaluar una primera versión multimodal de HortiAmiga que pueda:
+- **Elegir qué sembrar.** Escribe «¿Qué puedo sembrar en una maceta pequeña?», responde «6 horas» y elige «lechuga». Después pregunta «¿Y cómo la riego?».
+- **Decidir cuándo regar.** Pregunta «¿Cómo riego mi albahaca?» y responde «todavía húmeda» cuando el asistente te pregunte por la tierra.
+- **Analizar una hoja.** Adjunta una foto JPG o PNG. HortiAmiga indica el cultivo y la condición que más se parecen a la imagen, muestra el puntaje del modelo y ofrece una recomendación inmediata. Si pregunta por la evolución, prueba «solo en esas hojas» y después «ahora aparecen en otras hojas».
 
-- Clasificar intenciones conversacionales relacionadas con huertos urbanos.
-- Responder consultas sobre cultivos, temporadas, riego, iluminación, sustratos y problemas frecuentes.
-- Clasificar imágenes de hojas de jitomate mediante ResNet50.
-- Combinar los resultados del componente textual y visual en una sola respuesta.
+| Cultivo | Condiciones del clasificador visual |
+| --- | --- |
+| Jitomate | Saludable, tizón temprano, tizón tardío y mancha bacteriana |
+| Papa | Saludable, tizón temprano y tizón tardío |
+| Pimiento morrón | Saludable y mancha bacteriana |
+| Fresa | Saludable y quemadura foliar |
 
-## 🧩 Problema atendido
+## 🏗️ Arquitectura
 
-Las personas que comienzan un huerto urbano suelen encontrar información dispersa o demasiado técnica sobre los cuidados de sus cultivos. También pueden tener dificultades para interpretar visualmente cambios en las hojas.
-
-HortiAmiga organiza estas consultas en una interfaz conversacional y complementa la orientación escrita con un clasificador de imágenes especializado en cuatro condiciones de hojas de jitomate.
-
-## 👥 Usuarios objetivo
-
-Personas principiantes interesadas en iniciar o mantener un huerto urbano en balcones, ventanas, patios, azoteas o macetas.
-
-## 🏗️ Arquitectura general
-
-```text
-                         ┌────────────────────────────┐
-Mensaje escrito ────────►│ Clasificador de intención  │
-                         │ TF-IDF + SVM lineal        │
-                         └─────────────┬──────────────┘
-                                       │
-Usuario                                ├────► Integración ────► Respuesta
-                                       │      multimodal        preventiva
-                         ┌─────────────┴──────────────┐
-Fotografía ─────────────►│ Clasificador visual       │
-                         │ ResNet50                  │
-                         └────────────────────────────┘
+```mermaid
+flowchart LR
+    U[Usuario] <-->|Texto, foto y respuesta| S[Streamlit]
+    S <-->|HTTP y cookie de sesión| F[API REST con Flask]
+    F <--> A[Agente reactivo con estado]
+    A <--> T[TF-IDF y SVM lineal]
+    A <--> V[ResNet50]
+    A <--> B[Base de conocimiento]
 ```
 
-## 💬 Componente textual
+El **módulo de NLP** normaliza el texto, tokeniza, filtra palabras vacías y aplica stemming en español al canal de palabras. Combina TF-IDF de palabras y caracteres con una SVM lineal para clasificar diez intenciones. El entrenamiento usa **374 frases** y la evaluación final usa **72 consultas**.
 
-### 📚 Conjunto de datos
+El **módulo de visión** clasifica once combinaciones de cultivo y condición. Usa ResNet50 preentrenada en ImageNet y ajustada con imágenes de PlantVillage. El cuaderno guarda el orden de las clases junto con el modelo.
 
-Se construyó un conjunto balanceado de **250 mensajes**, con 25 ejemplos para cada clase:
+El **agente** elige qué información usar según la entrada y el estado de la conversación. Puede vincular «6 horas» con la maceta mencionada o «solo en esas hojas» con la foto previa. Streamlit conserva una sesión HTTP por conversación y Flask registra el método, el estado HTTP, el identificador y la duración de cada solicitud.
 
-| Intención | Descripción |
-|---|---|
-| `saludo` | Inicio de la conversación |
-| `iniciar_huerto` | Primeros pasos, materiales y preparación |
-| `recomendar_hortaliza` | Selección de cultivos según el espacio |
-| `consultar_temporada` | Época o calendario de siembra |
-| `consultar_riego` | Agua, frecuencia y humedad |
-| `consultar_iluminacion` | Sol, sombra y horas de luz |
-| `consultar_sustrato` | Tierra, composta y drenaje |
-| `consultar_problema` | Síntomas y plagas frecuentes |
-| `despedida` | Cierre de la conversación |
-| `fallback` | Consultas fuera del dominio |
+## 📊 Resultados del proyecto final
 
-El conjunto se encuentra en [`datos/intenciones_hortiamiga.csv`](datos/intenciones_hortiamiga.csv).
+| Componente | Tamaño de prueba | Exactitud | Precisión macro | Recall macro | F1 macro |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Texto · SVM con pares y caracteres | 72 consultas | 80.56 % | 81.94 % | 88.89 % | 84.06 % |
+| Visión · ResNet50 con ajuste fino | 1,172 imágenes | 97.01 % | 97.36 % | 95.43 % | 96.20 % |
 
-### 🧹 Preprocesamiento
+El cuaderno registró **8 de 8 verificaciones de la API**. Cubren estado del servicio, texto, inferencia visual, interacción multimodal, seguimiento, imagen inválida, entrada vacía y reinicio.
 
-El pipeline textual aplica:
+El clasificador textual recuperó **7 de 18** consultas fuera de alcance con la clase `fallback`. En visión, **papa saludable** tuvo el menor recall, con **17 aciertos de 23**. Las métricas visuales corresponden a la prueba retenida de PlantVillage. El puntaje individual expresa la salida del modelo entre las once clases y sirve para orientar la observación.
 
-1. Conversión a minúsculas.
-2. Normalización Unicode y eliminación de acentos.
-3. Tokenización con `RegexpTokenizer`.
-4. Eliminación de stopwords en español.
-5. Stemming con `SnowballStemmer`.
-6. Representación mediante unigramas y bigramas.
+## 🚀 Ejecutar con Google Colab
 
-Se conservaron negaciones como `no`, `ni` y `sin` porque pueden modificar el significado de una consulta.
+1. Descarga el [notebook final](HortiAmiga_Final_Entrenamiento_y_API.ipynb), ábrelo en Google Colab y selecciona GPU para entrenar ResNet50.
+2. Ejecuta las celdas en orden. Usa `MODO_RAPIDO = False` para reproducir la evaluación completa o `True` para comprobar el flujo con menos imágenes y épocas.
+3. Ejecuta la **sección 6** para iniciar Flask y correr las pruebas. Activa `PROBAR_FOTO_PROPIA` para analizar una foto desde el cuaderno.
+4. Para una demo temporal, activa `PUBLICAR_DEMO` en la **sección 7** en un entorno compatible con el uso de la interfaz web. Abre la URL que genera Cloudflare y prueba texto y foto. La URL temporal depende de que Streamlit, Flask y el túnel sigan activos.
+5. Activa `DESCARGAR` en la **sección 8** para guardar el ZIP con la SVM, ResNet50, el mapa de clases, las métricas y las evidencias de ejecución.
 
-### ⚖️ Modelos comparados
+La interfaz admite un backend separado mediante `HORTIAMIGA_API_URL`. Para publicarla en Streamlit Community Cloud, configura esa variable con la URL accesible de Flask.
 
-- Bag of Words + Naive Bayes multinomial.
-- TF-IDF + SVM lineal.
+## 🔌 API REST
 
-El conjunto se dividió de manera estratificada en 80 % para entrenamiento y 20 % para prueba. También se utilizó validación cruzada estratificada de cinco particiones.
+| Método y ruta | Qué hace |
+| --- | --- |
+| `GET /health` | Comprueba el estado del servicio e identifica los modelos. |
+| `POST /chat` | Recibe JSON con `texto` o formulario multipart con `imagen` y texto opcional. Devuelve la respuesta del agente y el estado de la conversación. |
+| `POST /predict` | Recibe `imagen` en formato multipart y devuelve la clase y el puntaje visual. |
+| `POST /chat/reiniciar` | Limpia el contexto asociado a la sesión HTTP. |
 
-### 📊 Resultados textuales
+La API admite fotos JPG y PNG de hasta 5 MiB y mensajes de hasta 1,000 caracteres.
 
-| Modelo | Accuracy | Precision macro | Recall macro | F1 macro |
-|---|---:|---:|---:|---:|
-| **TF-IDF + SVM lineal** | **0.640** | **0.691** | **0.640** | **0.648** |
-| BoW + Naive Bayes | 0.620 | 0.618 | 0.620 | 0.598 |
+## 📁 Archivos principales
 
-Validación cruzada:
+| Archivo o carpeta | Contenido |
+| --- | --- |
+| [Notebook final](HortiAmiga_Final_Entrenamiento_y_API.ipynb) | Entrenamiento, evaluación, API, demo y exportación. |
+| [agente_hortiamiga.py](agente_hortiamiga.py) | Coordinación de los modelos y seguimiento conversacional. |
+| [api_hortiamiga.py](api_hortiamiga.py) y [app_streamlit.py](app_streamlit.py) | API Flask e interfaz web. |
+| [clasificador_texto_final.py](clasificador_texto_final.py) y [experimento_precision_texto.py](experimento_precision_texto.py) | NLP, entrenamiento y comparación de variantes de la SVM. |
+| [catalogo_visual.py](catalogo_visual.py) y [vision_hortiamiga.py](vision_hortiamiga.py) | Clases, recomendaciones visuales y preprocesamiento compartido. |
+| [datos/](datos/) y [pruebas/](pruebas/) | Corpus y pruebas del contrato HTTP. |
 
-| Modelo | F1 macro promedio | Desviación estándar |
-|---|---:|---:|
-| **TF-IDF + SVM lineal** | **0.686** | **0.042** |
-| BoW + Naive Bayes | 0.607 | 0.048 |
+## 🔍 Alcance y mejoras
 
-Se seleccionó **TF-IDF + SVM lineal** por su mejor F1 macro y mayor estabilidad entre particiones. Las principales confusiones se presentaron entre `iniciar_huerto` y `recomendar_hortaliza`. La clase `fallback` también resultó difícil porque agrupa mensajes de muchos temas diferentes.
-
-## 👁️ Componente visual
-
-### 🖼️ Conjunto de imágenes
-
-El componente visual utiliza un subconjunto de [PlantVillage](https://www.tensorflow.org/datasets/catalog/plant_village), descargado mediante TensorFlow Datasets.
-
-Se seleccionaron hasta 800 imágenes de cada clase:
-
-| Clase | Imágenes seleccionadas |
-|---|---:|
-| Hoja saludable | 800 |
-| Tizón temprano | 800 |
-| Tizón tardío | 800 |
-| Mancha bacteriana | 800 |
-| **Total** | **3,200** |
-
-La división utilizada fue:
-
-- 70 % entrenamiento: 2,240 imágenes.
-- 15 % validación: 480 imágenes.
-- 15 % prueba: 480 imágenes.
-
-### 🔧 Preparación de imágenes
-
-Las imágenes se redimensionan a 224 × 224 píxeles. Durante el entrenamiento se aplican volteo horizontal, rotaciones moderadas, zoom y variaciones de contraste. El aumento de datos no se aplica a validación o prueba.
-
-### 🧠 ResNet50
-
-El modelo se construyó con ResNet50 preentrenada en ImageNet:
-
-```text
-Imagen 224 × 224 × 3
-        ↓
-Aumento de datos
-        ↓
-Preprocesamiento de ResNet50
-        ↓
-ResNet50 sin clasificador original
-        ↓
-GlobalAveragePooling2D
-        ↓
-Dropout 0.30
-        ↓
-Dense con cuatro salidas y softmax
-```
-
-El entrenamiento se realizó en dos etapas:
-
-1. Base ResNet50 congelada y entrenamiento de la nueva cabeza clasificadora.
-2. Fine-tuning de las últimas 30 capas con una tasa de aprendizaje de `1e-5`.
-
-### 📈 Resultados visuales finales
-
-El modelo clasificó correctamente **464 de 480 imágenes** de prueba.
-
-| Métrica | Resultado |
-|---|---:|
-| Accuracy | 0.9667 |
-| Precision macro | 0.9664 |
-| Recall macro | 0.9665 |
-| F1 macro | 0.9658 |
-| F1 ponderado | 0.9666 |
-
-Resultados por clase:
-
-| Clase | Precision | Recall | F1 | Soporte |
-|---|---:|---:|---:|---:|
-| Saludable | 0.9224 | 1.0000 | 0.9596 | 107 |
-| Tizón temprano | 0.9643 | 0.9153 | 0.9391 | 118 |
-| Tizón tardío | 0.9787 | 0.9857 | 0.9822 | 140 |
-| Mancha bacteriana | 1.0000 | 0.9652 | 0.9823 | 115 |
-
-La principal dificultad ocurrió en hojas con síntomas leves. Siete imágenes de tizón temprano fueron clasificadas como saludables y tres como tizón tardío.
-
-## 🔗 Integración multimodal
-
-La función principal acepta texto, imagen o ambos elementos:
-
-```python
-procesar_consulta(texto=None, ruta_imagen=None)
-```
-
-- Solo texto: clasifica la intención y genera una respuesta conversacional.
-- Solo imagen: clasifica la condición visual y comunica el resultado.
-- Texto e imagen: combina la intención con la predicción visual.
-
-Ejemplo de una prueba con una fotografía externa:
-
-```text
-Puedo darte una orientación preventiva. Si tienes una hoja de jitomate,
-adjunta una fotografía. Resultado visual: tizón temprano (73.6 %).
-La imagen se parece a casos de tizón temprano. Retira hojas muy afectadas,
-evita mojar el follaje y vigila la propagación. El análisis visual es
-orientativo y no constituye un diagnóstico profesional.
-```
-
-El 73.6 % representa el puntaje de confianza del modelo, no la certeza de un diagnóstico.
-
-## 🛠️ Tecnologías utilizadas
-
-- Python 3.10 o superior
-- Google Colab
-- NLTK
-- pandas y NumPy
-- scikit-learn
-- TensorFlow y Keras
-- TensorFlow Datasets
-- Matplotlib y Seaborn
-- ResNet50
-- GitHub
-
-## ▶️ Ejecución en Google Colab
-
-Se recomienda ejecutar el notebook multimodal en Colab con GPU.
-
-1. Abre [`HortiAmiga_multimodal.ipynb`](HortiAmiga_multimodal.ipynb) en Google Colab.
-2. Selecciona **Entorno de ejecución → Cambiar tipo de entorno de ejecución**.
-3. Selecciona una GPU disponible.
-4. Ejecuta las celdas desde el inicio.
-5. Carga `datos/intenciones_hortiamiga.csv` cuando el notebook lo solicite.
-6. Espera la descarga de PlantVillage y los pesos de ResNet50.
-7. Ejecuta el entrenamiento con la base congelada.
-8. Ejecuta el fine-tuning.
-9. Conserva las métricas, matrices, curvas y ejemplos incorrectos.
-
-PlantVillage descarga aproximadamente 828 MiB. Conviene conservar varios gigabytes libres en la sesión de Colab.
-
-La instalación inicial incluye `importlib_resources` para evitar problemas de compatibilidad al descargar PlantVillage:
-
-```python
-!pip -q install -U tensorflow-datasets importlib_resources nltk seaborn scikit-learn joblib
-```
-
-## ⚠️ Limitaciones
-
-- El conjunto textual contiene solamente 25 mensajes por clase.
-- `fallback` no representa un tema semántico único.
-- El modelo visual solo reconoce cuatro condiciones de hojas de jitomate.
-- PlantVillage contiene fondos relativamente controlados.
-- El desempeño puede disminuir con fotografías reales de celular.
-- Las salidas softmax no son probabilidades diagnósticas calibradas.
-- El sistema todavía no conserva contexto entre varios turnos.
-- La orientación generada no sustituye la valoración profesional.
-
-## 🔮 Mejoras futuras
-
-- Recopilar mensajes escritos por usuarios reales.
-- Ampliar las frases de intenciones con menor recall.
-- Activar `fallback` mediante un umbral de confianza.
-- Incorporar fotografías de huertos reales.
-- Agregar más cultivos y condiciones visuales.
-- Calibrar los puntajes del clasificador visual.
-- Incorporar memoria conversacional.
-- Desarrollar una interfaz web accesible desde dispositivos móviles.
-
-## 📌 Archivos principales
-
-- [`HortiAmiga_chatbot_reglas.ipynb`](HortiAmiga_chatbot_reglas.ipynb): prototipo basado en reglas del Avance 1.
-- [`HortiAmiga_multimodal.ipynb`](HortiAmiga_multimodal.ipynb): clasificación textual, ResNet50 e integración multimodal.
-- [`datos/intenciones_hortiamiga.csv`](datos/intenciones_hortiamiga.csv): conjunto textual balanceado.
-
-## ✍️ Autor
-
-**Nombre:** Jorge Pinales
-
-**Matrícula:** 7292050
-
-**Institución:** Universidad Tecmilenio  
-
-**Materia:** Desarrollo de Aplicaciones con Inteligencia Artificial  
+HortiAmiga ofrece orientación educativa. Una foto puede parecerse a una clase del catálogo incluso si muestra otro cultivo o una condición diferente. Los siguientes pasos son evaluar fotos de huertos reales, mejorar la detección de preguntas fuera de alcance y medir el seguimiento en conversaciones más largas.
 
 ## 📚 Referencias
 
-- He, K., Zhang, X., Ren, S. y Sun, J. (2016). *Deep Residual Learning for Image Recognition*. https://arxiv.org/abs/1512.03385
-- Hughes, D. P. y Salathé, M. (2015). *An Open Access Repository of Images on Plant Health to Enable the Development of Mobile Disease Diagnostics*. https://arxiv.org/abs/1511.08060
-- Keras. *ResNet and ResNetV2*. https://keras.io/api/applications/resnet/
-- Natural Language Toolkit Project. https://www.nltk.org/
-- Scikit-learn. https://scikit-learn.org/stable/
-- TensorFlow Datasets. *PlantVillage*. https://www.tensorflow.org/datasets/catalog/plant_village
-
-## 🎓 Uso académico
-
-Este proyecto fue desarrollado con fines educativos. Los resultados no deben utilizarse como diagnóstico profesional ni como única base para aplicar tratamientos a un cultivo.
+- [PlantVillage · TensorFlow Datasets](https://www.tensorflow.org/datasets/catalog/plant_village)
+- [ResNet50 · Keras](https://keras.io/api/applications/resnet/)
+- [Cultivo de hortalizas en macetas · University of Maryland Extension](https://extension.umd.edu/resource/growing-vegetables-containers-and-salad-tables)
+- [Riego de plantas en maceta · University of Minnesota Extension](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/fertilizing-and-watering-container-plants)
+- [Despliegue en Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app) y [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
